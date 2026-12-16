@@ -1,0 +1,1546 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kalkulator Eliminasi Gauss</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* ==========================================
+           RESET & VARIABEL WARNA (CSS MURNI)
+           ========================================== */
+      :root {
+        --bg-body: #f8fafc;
+        --bg-card: #ffffff;
+        --bg-subtle: #f1f5f9;
+        --text-main: #0f172a;
+        --text-muted: #64748b;
+        --text-body: #334155;
+        --primary: #4f46e5;
+        --primary-hover: #4338ca;
+        --primary-active: #3730a3;
+        --primary-light: #eef2ff;
+        --primary-border: #c7d2fe;
+        --emerald: #059669;
+        --emerald-dark: #064e3b;
+        --emerald-light: #ecfdf5;
+        --emerald-border: #a7f3d0;
+        --rose: #e11d48;
+        --border-color: #e2e8f0;
+        --radius-md: 0.5rem;
+        --radius-lg: 0.75rem;
+        --radius-xl: 1rem;
+        --shadow-sm:
+          0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+        --shadow-md:
+          0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family:
+          "Inter",
+          -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+        background-color: var(--bg-body);
+        color: var(--text-body);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        line-height: 1.5;
+      }
+
+      /* ==========================================
+           HEADER & NAVIGATION
+           ========================================== */
+      header {
+        background-color: var(--primary);
+        color: #ffffff;
+        box-shadow: var(--shadow-md);
+      }
+
+      .container {
+        max-width: 56rem;
+        width: 100%;
+        margin: 0 auto;
+        padding: 0 1.25rem;
+      }
+
+      .header-inner {
+        padding: 1.5rem 0;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      @media (min-width: 640px) {
+        .header-inner {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+        }
+      }
+
+      header h1 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      @media (min-width: 640px) {
+        header h1 {
+          font-size: 1.875rem;
+        }
+      }
+
+      header p {
+        color: #e0e7ff;
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+      }
+
+      .mode-badge {
+        display: inline-flex;
+        align-items: center;
+        background-color: rgba(255, 255, 255, 0.16);
+        color: #ffffff;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        padding: 0.45rem 0.9rem;
+        border-radius: var(--radius-lg);
+        font-size: 0.875rem;
+        font-weight: 600;
+        align-self: flex-start;
+      }
+
+      @media (min-width: 640px) {
+        .mode-badge {
+          align-self: auto;
+        }
+      }
+
+      /* ==========================================
+           MAIN LAYOUT & CARDS
+           ========================================== */
+      main {
+        flex-grow: 1;
+        padding: 2rem 0;
+        display: flex;
+        flex-direction: column;
+        gap: 1.75rem;
+      }
+
+      .card {
+        background-color: var(--bg-card);
+        border-radius: var(--radius-xl);
+        border: 1px solid var(--border-color);
+        box-shadow: var(--shadow-sm);
+        padding: 1.5rem;
+      }
+
+      @media (min-width: 640px) {
+        .card {
+          padding: 2rem;
+        }
+      }
+
+      .card-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .card-title {
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: var(--text-main);
+      }
+
+      .card-subtitle {
+        font-size: 0.875rem;
+        color: var(--text-muted);
+        margin-top: 0.125rem;
+      }
+
+      /* ==========================================
+           BUTTONS
+           ========================================== */
+      .btn-group {
+        display: flex;
+        gap: 0.5rem;
+      }
+
+      .btn-secondary {
+        padding: 0.5rem 0.875rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        border-radius: var(--radius-md);
+        border: none;
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+      }
+
+      .btn-example {
+        color: var(--primary);
+        background-color: var(--primary-light);
+      }
+
+      .btn-example:hover {
+        background-color: #e0e7ff;
+      }
+
+      .btn-reset {
+        color: #475569;
+        background-color: var(--bg-subtle);
+      }
+
+      .btn-reset:hover {
+        background-color: #e2e8f0;
+      }
+
+      .action-footer {
+        margin-top: 2rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--bg-subtle);
+        display: flex;
+        justify-content: flex-end;
+      }
+
+      .btn-primary {
+        width: 100%;
+        padding: 0.875rem 2rem;
+        background-color: var(--primary);
+        color: #ffffff;
+        font-size: 0.95rem;
+        font-weight: 600;
+        border: none;
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-sm);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        transition:
+          background-color 0.2s ease,
+          transform 0.1s ease;
+      }
+
+      @media (min-width: 640px) {
+        .btn-primary {
+          width: auto;
+        }
+      }
+
+      .btn-primary:hover {
+        background-color: var(--primary-hover);
+      }
+
+      .btn-primary:active {
+        background-color: var(--primary-active);
+        transform: translateY(1px);
+      }
+
+      /* ==========================================
+           EQUATION INPUT GRID
+           ========================================== */
+      .equation-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        overflow-x: auto;
+        padding-bottom: 0.5rem;
+      }
+
+      .equation-row {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        min-width: max-content;
+        background-color: var(--bg-body);
+        padding: 0.75rem 1rem;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-color);
+      }
+
+      .row-badge {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        width: 3.5rem;
+      }
+
+      .input-group {
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+      }
+
+      .coeff-input {
+        width: 4.5rem;
+        padding: 0.5rem 0.625rem;
+        text-align: center;
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--text-main);
+        background-color: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: var(--radius-md);
+        transition:
+          border-color 0.15s ease,
+          box-shadow 0.15s ease;
+      }
+
+      @media (min-width: 640px) {
+        .coeff-input {
+          width: 5rem;
+        }
+      }
+
+      .coeff-input:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+      }
+
+      .coeff-input.result-input {
+        color: #047857;
+        background-color: rgba(236, 253, 245, 0.6);
+        border-color: #6ee7b7;
+      }
+
+      .coeff-input.result-input:focus {
+        border-color: var(--emerald);
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+      }
+
+      /* Hilangkan panah default input number */
+      input[type="number"]::-webkit-inner-spin-button,
+      input[type="number"]::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+      input[type="number"] {
+        -moz-appearance: textfield;
+      }
+
+      .var-label {
+        font-weight: 700;
+        color: var(--primary);
+        font-size: 1rem;
+      }
+
+      .operator-symbol {
+        color: #94a3b8;
+        font-weight: 600;
+      }
+
+      .equals-symbol {
+        color: var(--text-muted);
+        font-weight: 700;
+        margin: 0 0.25rem;
+      }
+
+      /* ==========================================
+           NOTIFICATION BANNER
+           ========================================== */
+      .notification {
+        padding: 1rem 1.25rem;
+        border-radius: var(--radius-lg);
+        border: 1px solid transparent;
+        font-size: 0.875rem;
+        font-weight: 500;
+      }
+
+      .notification.error {
+        background-color: #fef2f2;
+        color: #b91c1c;
+        border-color: #fecaca;
+      }
+
+      .notification.warning {
+        background-color: #fffbeb;
+        color: #92400e;
+        border-color: #fde68a;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      /* ==========================================
+           FINAL ANSWER & STEPS
+           ========================================== */
+      .result-section {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+      }
+
+      .final-card {
+        background: linear-gradient(135deg, #ecfdf5 0%, #f0fdfa 100%);
+        border-radius: var(--radius-xl);
+        border: 1px solid var(--emerald-border);
+        padding: 1.5rem;
+        box-shadow: var(--shadow-sm);
+      }
+
+      @media (min-width: 640px) {
+        .final-card {
+          padding: 2rem;
+        }
+      }
+
+      .final-card-title {
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: var(--emerald-dark);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+      }
+
+      .answer-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+
+      @media (min-width: 640px) {
+        .answer-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      .answer-box {
+        background-color: #ffffff;
+        border-radius: var(--radius-lg);
+        padding: 1rem 1.25rem;
+        border: 1px solid var(--emerald-border);
+        box-shadow: var(--shadow-sm);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .answer-var {
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: var(--text-muted);
+      }
+
+      .answer-val {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--emerald);
+        font-family:
+          ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      }
+
+      /* Timeline Steps */
+      .steps-container {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        margin-top: 1.5rem;
+      }
+
+      .step-item {
+        position: relative;
+        padding-left: 1.5rem;
+        border-left: 2px solid var(--primary-border);
+        padding-bottom: 0.5rem;
+      }
+
+      .step-dot {
+        position: absolute;
+        left: -9px;
+        top: 0.15rem;
+        width: 1rem;
+        height: 1rem;
+        border-radius: 50%;
+        background-color: var(--primary);
+        box-shadow: 0 0 0 4px var(--primary-light);
+      }
+
+      .step-title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--text-main);
+      }
+
+      .step-desc {
+        font-size: 0.875rem;
+        color: #475569;
+        margin-top: 0.25rem;
+        line-height: 1.6;
+      }
+
+      .obe-badge {
+        display: inline-block;
+        margin-top: 0.375rem;
+        padding: 0.35rem 0.75rem;
+        background-color: var(--primary-light);
+        color: var(--primary-active);
+        border-radius: var(--radius-md);
+        font-family:
+          ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.875rem;
+      }
+
+      /* ==========================================
+           MATRIKS AUGMENTED & PECAHAN HTML
+           ========================================== */
+      .matrix-wrapper {
+        display: inline-block;
+        margin-top: 0.75rem;
+        overflow-x: auto;
+        max-width: 100%;
+      }
+
+      .matrix-bracket {
+        position: relative;
+        padding: 0.75rem 1.25rem;
+        background-color: rgba(248, 250, 252, 0.8);
+        display: inline-block;
+      }
+
+      .matrix-bracket::before,
+      .matrix-bracket::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 10px;
+        border: 2.5px solid #334155;
+      }
+
+      .matrix-bracket::before {
+        left: 0;
+        border-right: none;
+        border-top-left-radius: 6px;
+        border-bottom-left-radius: 6px;
+      }
+
+      .matrix-bracket::after {
+        right: 0;
+        border-left: none;
+        border-top-right-radius: 6px;
+        border-bottom-right-radius: 6px;
+      }
+
+      .matrix-table {
+        border-collapse: collapse;
+        text-align: center;
+        font-family:
+          ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.95rem;
+      }
+
+      .matrix-table tr.row-highlight {
+        background-color: rgba(224, 231, 255, 0.75);
+        font-weight: 700;
+        color: var(--primary-active);
+      }
+
+      .matrix-table td {
+        padding: 0.5rem 0.875rem;
+      }
+
+      .matrix-table td.aug-col {
+        border-left: 2px dashed #94a3b8;
+        padding-left: 1rem;
+        font-weight: 600;
+        color: #047857;
+      }
+
+      .matrix-table td.zero-target {
+        color: var(--rose);
+        text-decoration: underline;
+        text-decoration-thickness: 2px;
+        text-underline-offset: 4px;
+      }
+
+      .matrix-table td.lower-zero {
+        color: var(--primary);
+        font-weight: 700;
+      }
+
+      /* Tampilan Pecahan Bertingkat */
+      .frac-wrap {
+        display: inline-flex;
+        align-items: center;
+        vertical-align: middle;
+        margin: 0 2px;
+      }
+
+      .frac-box {
+        display: inline-flex;
+        flex-direction: column;
+        text-align: center;
+        font-size: 0.78em;
+        line-height: 1.05;
+      }
+
+      .frac-num {
+        border-bottom: 1.5px solid currentColor;
+        padding: 0 3px 2px 3px;
+      }
+
+      .frac-den {
+        padding: 2px 3px 0 3px;
+      }
+
+      /* Substitusi Balik Box */
+      .backsub-box {
+        margin-top: 0.75rem;
+        background-color: var(--bg-body);
+        padding: 1rem 1.25rem;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-color);
+        display: flex;
+        flex-direction: column;
+        gap: 0.875rem;
+        font-size: 0.9rem;
+      }
+
+      .backsub-item {
+        padding-bottom: 0.875rem;
+        border-bottom: 1px solid var(--border-color);
+      }
+
+      .backsub-item:last-child {
+        padding-bottom: 0;
+        border-bottom: none;
+      }
+
+      .backsub-title {
+        font-weight: 600;
+        color: var(--primary-hover);
+      }
+
+      .backsub-eq {
+        font-family:
+          ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        margin-top: 0.35rem;
+        color: var(--text-body);
+      }
+
+      .backsub-res {
+        font-weight: 700;
+        color: #047857;
+        margin-top: 0.4rem;
+        font-size: 1rem;
+      }
+
+      /* ==========================================
+           HISTORI PERHITUNGAN
+           ========================================== */
+      .history-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.875rem;
+        margin-top: 1.25rem;
+      }
+
+      .history-item {
+        background-color: var(--bg-body);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: 1rem 1.25rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        transition: border-color 0.15s ease;
+      }
+
+      @media (min-width: 640px) {
+        .history-item {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+        }
+      }
+
+      .history-item:hover {
+        border-color: var(--primary-border);
+      }
+
+      .history-meta {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        margin-bottom: 0.35rem;
+      }
+
+      .history-badge {
+        background-color: var(--primary-light);
+        color: var(--primary);
+        font-weight: 700;
+        padding: 0.15rem 0.5rem;
+        border-radius: 9999px;
+      }
+
+      .history-eqs {
+        font-family:
+          ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.85rem;
+        color: var(--text-main);
+        line-height: 1.4;
+      }
+
+      .history-sol {
+        font-family:
+          ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--emerald);
+        margin-top: 0.35rem;
+      }
+
+      .btn-load-history {
+        padding: 0.5rem 0.875rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--primary);
+        background-color: #ffffff;
+        border: 1px solid var(--primary-border);
+        border-radius: var(--radius-md);
+        cursor: pointer;
+        white-space: nowrap;
+        transition: all 0.15s ease;
+      }
+
+      .btn-load-history:hover {
+        background-color: var(--primary);
+        color: #ffffff;
+      }
+
+      /* ==========================================
+           FOOTER
+           ========================================== */
+      footer {
+        background-color: var(--bg-card);
+        border-top: 1px solid var(--border-color);
+        padding: 1.5rem 0;
+        margin-top: 3rem;
+        text-align: center;
+        font-size: 0.875rem;
+        color: var(--text-muted);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Header -->
+    <header>
+      <div class="container">
+        <div class="header-inner">
+          <div>
+            <h1>Kalkulator Eliminasi Gauss</h1>
+            <p>
+              Penyelesaian Sistem Persamaan Linear 3 Variabel (x, y, z) dengan
+              langkah-langkah detail
+            </p>
+          </div>
+          <div class="mode-badge">Sistem 3 Variabel (x, y, z)</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+      <!-- Notification Banner -->
+      <div id="notification" class="notification hidden"></div>
+
+      <!-- Input Card -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Masukkan Koefisien Persamaan</h2>
+            <p class="card-subtitle">
+              Isi nilai koefisien untuk setiap variabel (tekan Enter/Spasi atau
+              ketik angka untuk geser otomatis).
+            </p>
+          </div>
+          <div class="btn-group">
+            <button
+              onclick="startGuidedInput()"
+              class="btn-secondary btn-example"
+            >
+              Isi koefisien
+            </button>
+            <button onclick="resetInputs()" class="btn-secondary btn-reset">
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- Dynamic Equation Grid -->
+        <div id="equation-inputs" class="equation-list"></div>
+
+        <!-- Action Button -->
+        <div class="action-footer">
+          <button onclick="calculateGauss()" class="btn-primary">
+            <svg
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"
+              ></path>
+            </svg>
+            Hitung Langkah & Solusi
+          </button>
+        </div>
+      </section>
+
+      <!-- Result & Steps Section -->
+      <section id="result-section" class="result-section hidden">
+        <!-- Final Answer Card -->
+        <div id="final-answer-card" class="final-card">
+          <h3 class="final-card-title">
+            <svg
+              width="24"
+              height="24"
+              fill="none"
+              stroke="#059669"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+              ></path>
+            </svg>
+            Hasil Akhir (Himpunan Penyelesaian)
+          </h3>
+          <div id="final-answer-content" class="answer-grid"></div>
+        </div>
+
+        <!-- Step-by-Step Explanation -->
+        <div class="card">
+          <h3 class="card-title">Penjelasan Langkah demi Langkah</h3>
+          <p class="card-subtitle">
+            Proses Operasi Baris Elementer (OBE) dengan bilangan pecahan eksak
+            untuk mengenolkan bagian segitiga bawah hingga menjadi matriks
+            segitiga atas.
+          </p>
+
+          <div id="steps-container" class="steps-container"></div>
+        </div>
+      </section>
+
+      <!-- History Section -->
+      <section id="history-section" class="card hidden">
+        <div class="card-header" style="margin-bottom: 0">
+          <div>
+            <h3 class="card-title">Histori Perhitungan</h3>
+            <p class="card-subtitle">
+              Riwayat sistem persamaan yang telah diselesaikan pada sesi ini.
+            </p>
+          </div>
+          <button onclick="clearHistory()" class="btn-secondary btn-reset">
+            Hapus Histori
+          </button>
+        </div>
+        <div id="history-list" class="history-list"></div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+      <div class="container">
+        Kalkulator Matriks Metode Eliminasi Gauss &bull; Dibuat dengan HTML, CSS
+        &amp; JavaScript
+      </div>
+    </footer>
+
+    <script>
+      const currentMode = 3; // Dikhususkan untuk 3 variabel (x, y, z)
+      const varNames = ["x", "y", "z"];
+      let calculationHistory = []; // Menyimpan riwayat perhitungan
+      let autoAdvanceTimer = null;
+
+      // ==========================================
+      // CLASS PECAHAN EKSAK (FRACTION ARITHMETIC)
+      // ==========================================
+      class Fraction {
+        constructor(num, den = 1) {
+          if (den === 0) throw new Error("Penyebut tidak boleh nol.");
+          if (den < 0) {
+            num = -num;
+            den = -den;
+          }
+          if (num === 0) {
+            this.n = 0;
+            this.d = 1;
+          } else {
+            const g = Fraction.gcd(Math.abs(num), Math.abs(den));
+            this.n = num / g;
+            this.d = den / g;
+          }
+        }
+
+        static gcd(a, b) {
+          while (b !== 0) {
+            let t = b;
+            b = a % b;
+            a = t;
+          }
+          return a;
+        }
+
+        // Konversi input desimal/bulat menjadi pecahan eksak
+        static fromInput(val) {
+          const str = val.toString().trim();
+          if (!str.includes(".")) {
+            return new Fraction(parseInt(str, 10), 1);
+          }
+          const parts = str.split(".");
+          const decLen = parts[1].length;
+          const den = Math.pow(10, decLen);
+          const num = Math.round(parseFloat(str) * den);
+          return new Fraction(num, den);
+        }
+
+        add(other) {
+          return new Fraction(
+            this.n * other.d + other.n * this.d,
+            this.d * other.d,
+          );
+        }
+
+        sub(other) {
+          return new Fraction(
+            this.n * other.d - other.n * this.d,
+            this.d * other.d,
+          );
+        }
+
+        mul(other) {
+          return new Fraction(this.n * other.n, this.d * other.d);
+        }
+
+        div(other) {
+          return new Fraction(this.n * other.d, this.d * other.n);
+        }
+
+        abs() {
+          return new Fraction(Math.abs(this.n), this.d);
+        }
+
+        isZero() {
+          return this.n === 0;
+        }
+
+        toHTML() {
+          if (this.d === 1) return `<span>${this.n}</span>`;
+          const sign = this.n < 0 ? "-" : "";
+          const absN = Math.abs(this.n);
+          return `<span class="frac-wrap">${sign}<span class="frac-box"><span class="frac-num">${absN}</span><span class="frac-den">${this.d}</span></span></span>`;
+        }
+      }
+
+      // Inisialisasi saat halaman dimuat
+      window.onload = () => {
+        renderInputs();
+        startGuidedInput();
+      };
+
+      // Pindahkan fokus ke kolom/baris berikutnya secara berurutan
+      function focusNextCell(r, c) {
+        let nextR = r;
+        let nextC = c + 1;
+        if (nextC > currentMode) {
+          nextC = 0;
+          nextR = r + 1;
+        }
+        if (nextR < currentMode) {
+          const nextEl = document.getElementById(`cell-${nextR}-${nextC}`);
+          if (nextEl) {
+            nextEl.focus();
+            nextEl.select();
+          }
+        } else {
+          // Jika sudah sampai sel paling akhir, fokus ke tombol Hitung
+          const calcBtn = document.querySelector(".btn-primary");
+          if (calcBtn) calcBtn.focus();
+        }
+      }
+
+      // Render kotak input persamaan secara dinamis
+      function renderInputs() {
+        const container = document.getElementById("equation-inputs");
+        container.innerHTML = "";
+
+        for (let r = 0; r < currentMode; r++) {
+          const rowDiv = document.createElement("div");
+          rowDiv.className = "equation-row";
+
+          const badge = document.createElement("span");
+          badge.className = "row-badge";
+          badge.textContent = `Baris ${r + 1}`;
+          rowDiv.appendChild(badge);
+
+          for (let c = 0; c < currentMode; c++) {
+            if (c > 0) {
+              const plus = document.createElement("span");
+              plus.className = "operator-symbol";
+              plus.textContent = "+";
+              rowDiv.appendChild(plus);
+            }
+
+            const inputGroup = document.createElement("div");
+            inputGroup.className = "input-group";
+
+            const input = document.createElement("input");
+            input.type = "number";
+            input.step = "any";
+            input.id = `cell-${r}-${c}`;
+            input.placeholder = "0";
+            input.className = "coeff-input";
+            attachAutoShiftEvents(input, r, c);
+
+            const label = document.createElement("span");
+            label.className = "var-label";
+            label.textContent = varNames[c];
+
+            inputGroup.appendChild(input);
+            inputGroup.appendChild(label);
+            rowDiv.appendChild(inputGroup);
+          }
+
+          const equals = document.createElement("span");
+          equals.className = "equals-symbol";
+          equals.textContent = "=";
+          rowDiv.appendChild(equals);
+
+          const resInput = document.createElement("input");
+          resInput.type = "number";
+          resInput.step = "any";
+          resInput.id = `cell-${r}-${currentMode}`;
+          resInput.placeholder = "0";
+          resInput.className = "coeff-input result-input";
+          attachAutoShiftEvents(resInput, r, currentMode);
+          rowDiv.appendChild(resInput);
+
+          container.appendChild(rowDiv);
+        }
+      }
+
+      // Pasang event auto-shift saat mengetik angka atau menekan Enter/Spasi
+      function attachAutoShiftEvents(inputEl, r, c) {
+        inputEl.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            clearTimeout(autoAdvanceTimer);
+            if (
+              r === currentMode - 1 &&
+              c === currentMode &&
+              e.key === "Enter"
+            ) {
+              calculateGauss();
+            } else {
+              focusNextCell(r, c);
+            }
+          }
+        });
+
+        inputEl.addEventListener("input", () => {
+          clearTimeout(autoAdvanceTimer);
+          const val = inputEl.value.trim();
+          // Jangan langsung geser jika baru mengetik tanda minus atau titik desimal
+          if (val === "" || val === "-" || val.endsWith(".")) return;
+
+          // Geser otomatis setelah jeda singkat (650ms) agar angka multi-digit/negatif tetap bisa diketik
+          autoAdvanceTimer = setTimeout(() => {
+            if (document.activeElement === inputEl) {
+              focusNextCell(r, c);
+            }
+          }, 650);
+        });
+      }
+
+      // Kosongkan input dan langsung arahkan kursor ke Baris 1 Kolom 1
+      function startGuidedInput() {
+        hideNotification();
+        clearTimeout(autoAdvanceTimer);
+        for (let r = 0; r < currentMode; r++) {
+          for (let c = 0; c <= currentMode; c++) {
+            const el = document.getElementById(`cell-${r}-${c}`);
+            if (el) el.value = "";
+          }
+        }
+        const firstInput = document.getElementById("cell-0-0");
+        if (firstInput) {
+          firstInput.focus();
+        }
+      }
+
+      function resetInputs() {
+        hideNotification();
+        clearTimeout(autoAdvanceTimer);
+        document.getElementById("result-section").classList.add("hidden");
+        for (let r = 0; r < currentMode; r++) {
+          for (let c = 0; c <= currentMode; c++) {
+            const el = document.getElementById(`cell-${r}-${c}`);
+            if (el) el.value = "";
+          }
+        }
+        const firstInput = document.getElementById("cell-0-0");
+        if (firstInput) firstInput.focus();
+      }
+
+      function showNotification(msg, type = "error") {
+        const notif = document.getElementById("notification");
+        notif.textContent = msg;
+        notif.className = `notification ${type}`;
+      }
+
+      function hideNotification() {
+        document.getElementById("notification").classList.add("hidden");
+      }
+
+      function cloneMatrix(mat) {
+        return mat.map((row) =>
+          row.map((cell) => new Fraction(cell.n, cell.d)),
+        );
+      }
+
+      // Render HTML Matriks Augmented
+      function renderMatrixHTML(
+        matrix,
+        highlightRow = -1,
+        zeroTargetCell = null,
+      ) {
+        const n = matrix.length;
+        let html = `<div class="matrix-wrapper"><div class="matrix-bracket">`;
+        html += `<table class="matrix-table">`;
+
+        for (let r = 0; r < n; r++) {
+          const rowClass = r === highlightRow ? "row-highlight" : "";
+          html += `<tr class="${rowClass}">`;
+          for (let c = 0; c <= n; c++) {
+            const isAugCol = c === n;
+            const isLowerTriangle = c < n && r > c;
+            const isTarget =
+              zeroTargetCell &&
+              zeroTargetCell.r === r &&
+              zeroTargetCell.c === c;
+
+            let tdClasses = [];
+            if (isAugCol) tdClasses.push("aug-col");
+            if (isTarget) {
+              tdClasses.push("zero-target");
+            } else if (isLowerTriangle && matrix[r][c].isZero()) {
+              tdClasses.push("lower-zero");
+            }
+
+            html += `<td class="${tdClasses.join(" ")}">${matrix[r][c].toHTML()}</td>`;
+          }
+          html += `</tr>`;
+        }
+        html += `</table></div></div>`;
+        return html;
+      }
+
+      // Algoritma Utama Eliminasi Gauss (Baris 2 -> Baris 3 Segitiga Atas)
+      function calculateGauss() {
+        hideNotification();
+        const n = currentMode;
+        let matrix = [];
+
+        // 1. Baca input dan ubah ke Pecahan Eksak
+        let rawGrid = [];
+        for (let r = 0; r < n; r++) {
+          let row = [];
+          let rawRow = [];
+          for (let c = 0; c <= n; c++) {
+            const valStr = document
+              .getElementById(`cell-${r}-${c}`)
+              .value.trim();
+            if (valStr === "") {
+              row.push(new Fraction(0, 1));
+              rawRow.push(0);
+            } else {
+              const val = parseFloat(valStr);
+              if (isNaN(val)) {
+                showNotification(
+                  "Harap masukkan angka yang valid pada semua kolom.",
+                );
+                return;
+              }
+              row.push(Fraction.fromInput(valStr));
+              rawRow.push(val);
+            }
+          }
+          matrix.push(row);
+          rawGrid.push(rawRow);
+        }
+
+        const steps = [];
+
+        // Langkah 1: Matriks Awal
+        steps.push({
+          title: "Langkah 1: Membentuk Matriks Augmented",
+          desc: "Susun koefisien persamaan menjadi matriks diperbesar [A | B]. Target kita adalah mengubah semua angka di bagian <strong>segitiga bawah</strong> menjadi <strong>0</strong> (dimulai dari Baris ke-2, lalu Baris ke-3).",
+          matrix: cloneMatrix(matrix),
+          highlight: -1,
+        });
+
+        let stepCounter = 2;
+
+        function ensureNonZeroPivot(pivotIdx) {
+          if (matrix[pivotIdx][pivotIdx].isZero()) {
+            for (let swapR = pivotIdx + 1; swapR < n; swapR++) {
+              if (!matrix[swapR][pivotIdx].isZero()) {
+                let temp = matrix[pivotIdx];
+                matrix[pivotIdx] = matrix[swapR];
+                matrix[swapR] = temp;
+
+                steps.push({
+                  title: `Langkah ${stepCounter++}: Pertukaran Baris (Karena Pivot = 0)`,
+                  desc: `Elemen utama pada Baris ${pivotIdx + 1} kolom ${pivotIdx + 1} bernilai 0, sehingga ditukar dengan Baris ${swapR + 1}: <strong>B<sub>${pivotIdx + 1}</sub> ↔ B<sub>${swapR + 1}</sub></strong>`,
+                  matrix: cloneMatrix(matrix),
+                  highlight: pivotIdx,
+                });
+                break;
+              }
+            }
+          }
+        }
+
+        // FASE 1: Nolkan Baris ke-2 Kolom ke-1
+        ensureNonZeroPivot(0);
+        if (!matrix[0][0].isZero() && !matrix[1][0].isZero()) {
+          const factor = matrix[1][0].div(matrix[0][0]);
+          for (let j = 0; j <= n; j++) {
+            matrix[1][j] = matrix[1][j].sub(factor.mul(matrix[0][j]));
+          }
+
+          const opDisplay =
+            factor.n >= 0
+              ? `- (${factor.toHTML()})`
+              : `+ (${factor.abs().toHTML()})`;
+
+          steps.push({
+            title: `Langkah ${stepCounter++}: Mengubah Baris ke-2 Kolom ke-1 menjadi 0`,
+            desc: `Gunakan Baris 1 sebagai patokan untuk mengenolkan elemen pertama pada Baris 2 dengan operasi:<br><span class="obe-badge"><strong>B<sub>2</sub> = B<sub>2</sub> ${opDisplay} × B<sub>1</sub></strong></span>`,
+            matrix: cloneMatrix(matrix),
+            highlight: 1,
+            zeroTarget: { r: 1, c: 0 },
+          });
+        }
+
+        // FASE 2: Nolkan Baris ke-3 (untuk 3 variabel)
+        if (n === 3) {
+          // 2A. Nolkan Baris ke-3 Kolom ke-1
+          if (!matrix[0][0].isZero() && !matrix[2][0].isZero()) {
+            const factor1 = matrix[2][0].div(matrix[0][0]);
+            for (let j = 0; j <= n; j++) {
+              matrix[2][j] = matrix[2][j].sub(factor1.mul(matrix[0][j]));
+            }
+
+            const opDisplay1 =
+              factor1.n >= 0
+                ? `- (${factor1.toHTML()})`
+                : `+ (${factor1.abs().toHTML()})`;
+
+            steps.push({
+              title: `Langkah ${stepCounter++}: Mengubah Baris ke-3 Kolom ke-1 menjadi 0`,
+              desc: `Sekarang fokus ke Baris 3. Nolkan elemen kolom ke-1 pada Baris 3 menggunakan Baris 1 dengan operasi:<br><span class="obe-badge"><strong>B<sub>3</sub> = B<sub>3</sub> ${opDisplay1} × B<sub>1</sub></strong></span>`,
+              matrix: cloneMatrix(matrix),
+              highlight: 2,
+              zeroTarget: { r: 2, c: 0 },
+            });
+          }
+
+          // 2B. Nolkan Baris ke-3 Kolom ke-2
+          ensureNonZeroPivot(1);
+          if (!matrix[1][1].isZero() && !matrix[2][1].isZero()) {
+            const factor2 = matrix[2][1].div(matrix[1][1]);
+            for (let j = 1; j <= n; j++) {
+              matrix[2][j] = matrix[2][j].sub(factor2.mul(matrix[1][j]));
+            }
+
+            const opDisplay2 =
+              factor2.n >= 0
+                ? `- (${factor2.toHTML()})`
+                : `+ (${factor2.abs().toHTML()})`;
+
+            steps.push({
+              title: `Langkah ${stepCounter++}: Mengubah Baris ke-3 Kolom ke-2 menjadi 0 (Membentuk Segitiga Atas)`,
+              desc: `Nolkan elemen kolom ke-2 pada Baris 3 menggunakan Baris 2 agar seluruh bagian segitiga bawah bernilai 0:<br><span class="obe-badge"><strong>B<sub>3</sub> = B<sub>3</sub> ${opDisplay2} × B<sub>2</sub></strong></span>`,
+              matrix: cloneMatrix(matrix),
+              highlight: 2,
+              zeroTarget: { r: 2, c: 1 },
+            });
+          }
+        }
+
+        // 3. Cek Keberadaan Solusi
+        let inconsistent = false;
+        let infiniteSolutions = false;
+
+        for (let r = 0; r < n; r++) {
+          let allZeroCoeff = true;
+          for (let c = 0; c < n; c++) {
+            if (!matrix[r][c].isZero()) {
+              allZeroCoeff = false;
+              break;
+            }
+          }
+          if (allZeroCoeff) {
+            if (!matrix[r][n].isZero()) {
+              inconsistent = true;
+            } else {
+              infiniteSolutions = true;
+            }
+          }
+        }
+
+        if (inconsistent) {
+          renderSteps(steps);
+          addToHistory(n, rawGrid, "Tidak Ada Solusi (Inkonsisten)");
+          showNotification(
+            "Sistem persamaan ini TIDAK MEMILIKI SOLUSI (Inkonsisten), karena terdapat baris dengan koefisien nol semua namun hasilnya tidak nol.",
+            "error",
+          );
+          document.getElementById("result-section").classList.remove("hidden");
+          document.getElementById("final-answer-card").classList.add("hidden");
+          return;
+        }
+
+        if (infiniteSolutions) {
+          renderSteps(steps);
+          addToHistory(n, rawGrid, "Solusi Tak Hingga");
+          showNotification(
+            "Sistem persamaan ini memiliki SOLUSI TAK HINGGA (Banyak Solusi) karena terdapat baris nol seluruhnya.",
+            "warning",
+          );
+          document.getElementById("result-section").classList.remove("hidden");
+          document.getElementById("final-answer-card").classList.add("hidden");
+          return;
+        }
+
+        // 4. Substitusi Balik (Back Substitution)
+        let solution = new Array(n);
+        let backSubHTML = `<div class="backsub-box">`;
+
+        for (let i = n - 1; i >= 0; i--) {
+          let sum = new Fraction(0, 1);
+          let equationTerms = [];
+
+          for (let j = i + 1; j < n; j++) {
+            const prod = matrix[i][j].mul(solution[j]);
+            sum = sum.add(prod);
+            if (!matrix[i][j].isZero()) {
+              equationTerms.push(
+                `(${matrix[i][j].toHTML()})(${solution[j].toHTML()})`,
+              );
+            }
+          }
+
+          const rhsMinusSum = matrix[i][n].sub(sum);
+          solution[i] = rhsMinusSum.div(matrix[i][i]);
+
+          const varName = varNames[i];
+          const coeffDisplay = matrix[i][i].toHTML();
+          const rhsDisplay = matrix[i][n].toHTML();
+
+          let eqStr = `${coeffDisplay}<strong>${varName}</strong>`;
+          if (equationTerms.length > 0) {
+            eqStr += ` + ${equationTerms.join(" + ")}`;
+          }
+          eqStr += ` = ${rhsDisplay}`;
+
+          backSubHTML += `
+                    <div class="backsub-item">
+                        <div class="backsub-title">Mencari nilai <strong>${varName}</strong> dari Baris ${i + 1}:</div>
+                        <div class="backsub-eq">${eqStr}</div>
+                        <div class="backsub-res">⇒ ${varName} = ${solution[i].toHTML()}</div>
+                    </div>
+                `;
+        }
+        backSubHTML += `</div>`;
+
+        steps.push({
+          title: `Langkah ${stepCounter}: Substitusi Balik (Back Substitution)`,
+          desc: "Karena matriks sudah berbentuk segitiga atas (bagian bawah bernilai 0), kita dapat menghitung nilai variabel secara berurutan dari baris terbawah ke baris teratas:",
+          matrix: null,
+          customHTML: backSubHTML,
+        });
+
+        // 5. Render Output & Simpan ke Histori
+        renderFinalAnswer(solution);
+        renderSteps(steps);
+
+        const solSummaryHTML = solution
+          .map((val, idx) => `${varNames[idx]} = ${val.toHTML()}`)
+          .join(" &nbsp;|&nbsp; ");
+        addToHistory(n, rawGrid, solSummaryHTML);
+
+        const resSection = document.getElementById("result-section");
+        document.getElementById("final-answer-card").classList.remove("hidden");
+        resSection.classList.remove("hidden");
+        resSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      // ==========================================
+      // MANAJEMEN HISTORI PERHITUNGAN
+      // ==========================================
+      function addToHistory(mode, rawGrid, solSummaryHTML) {
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString("id-ID", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        });
+
+        // Format teks persamaan untuk pratinjau
+        const eqLines = rawGrid.map((row) => {
+          let lhs = [];
+          for (let c = 0; c < mode; c++) {
+            const coeff = row[c];
+            if (c === 0) {
+              lhs.push(`${coeff}${varNames[c]}`);
+            } else {
+              lhs.push(
+                coeff >= 0
+                  ? `+ ${coeff}${varNames[c]}`
+                  : `- ${Math.abs(coeff)}${varNames[c]}`,
+              );
+            }
+          }
+          return `${lhs.join(" ")} = ${row[mode]}`;
+        });
+
+        calculationHistory.unshift({
+          id: Date.now(),
+          time: timeStr,
+          mode: mode,
+          grid: rawGrid,
+          eqPreview: eqLines.join("  ;  "),
+          solSummary: solSummaryHTML,
+        });
+
+        renderHistory();
+      }
+
+      function renderHistory() {
+        const section = document.getElementById("history-section");
+        const list = document.getElementById("history-list");
+
+        if (calculationHistory.length === 0) {
+          section.classList.add("hidden");
+          return;
+        }
+
+        section.classList.remove("hidden");
+        list.innerHTML = "";
+
+        calculationHistory.forEach((item, index) => {
+          const div = document.createElement("div");
+          div.className = "history-item";
+          div.innerHTML = `
+                    <div>
+                        <div class="history-meta">
+                            <span class="history-badge">3 Variabel</span>
+                            <span>Pukul ${item.time}</span>
+                        </div>
+                        <div class="history-eqs">${item.eqPreview}</div>
+                        <div class="history-sol">Hasil: ${item.solSummary}</div>
+                    </div>
+                    <button class="btn-load-history" onclick="loadHistoryItem(${index})">
+                        Muat &amp; Hitung Ulang
+                    </button>
+                `;
+          list.appendChild(div);
+        });
+      }
+
+      function loadHistoryItem(index) {
+        const item = calculationHistory[index];
+        if (!item) return;
+
+        clearTimeout(autoAdvanceTimer);
+        for (let r = 0; r < currentMode; r++) {
+          for (let c = 0; c <= currentMode; c++) {
+            document.getElementById(`cell-${r}-${c}`).value = item.grid[r][c];
+          }
+        }
+        calculateGauss();
+      }
+
+      function clearHistory() {
+        calculationHistory = [];
+        renderHistory();
+      }
+
+      function renderFinalAnswer(solution) {
+        const container = document.getElementById("final-answer-content");
+        container.innerHTML = "";
+
+        solution.forEach((val, idx) => {
+          const card = document.createElement("div");
+          card.className = "answer-box";
+          card.innerHTML = `
+                    <span class="answer-var">${varNames[idx]} =</span>
+                    <span class="answer-val">${val.toHTML()}</span>
+                `;
+          container.appendChild(card);
+        });
+      }
+
+      function renderSteps(steps) {
+        const container = document.getElementById("steps-container");
+        container.innerHTML = "";
+
+        steps.forEach((step) => {
+          const stepDiv = document.createElement("div");
+          stepDiv.className = "step-item";
+
+          let content = `
+                    <span class="step-dot"></span>
+                    <h4 class="step-title">${step.title}</h4>
+                    <p class="step-desc">${step.desc}</p>
+                `;
+
+          if (step.matrix) {
+            content += `<div>${renderMatrixHTML(step.matrix, step.highlight, step.zeroTarget)}</div>`;
+          }
+
+          if (step.customHTML) {
+            content += `<div>${step.customHTML}</div>`;
+          }
+
+          stepDiv.innerHTML = content;
+          container.appendChild(stepDiv);
+        });
+      }
+    </script>
+  </body>
+</html>
